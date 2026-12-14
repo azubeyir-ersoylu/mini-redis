@@ -1,0 +1,13 @@
+[project]
+name = "mini-redis"
+version = "0.1.0"
+description = "A Redis-compatible in-memory key-value server built from scratch in Python with asyncio, RESP2 and AOF persistence."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Zübeyir Ersoylu" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
