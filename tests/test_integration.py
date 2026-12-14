@@ -150,9 +150,25 @@ def test_client_handshake_commands(r, server):
     named.close()
 
 
+def _default_client_speaks_resp2():
+    """True if ``redis.Redis()`` without ``protocol=2`` can talk to a RESP2-only server.
+
+    redis-py 7 and older default to RESP2. redis-py 8 defaults to RESP3 and
+    starts with HELLO 3; from 8.2 on it falls back to RESP2 when the server
+    answers "unknown command", 8.0 and 8.1 do not.
+    """
+    import redis.utils
+
+    if getattr(redis.utils, "DEFAULT_RESP_VERSION", 2) == 2:
+        return True
+    return hasattr(redis.connection.AbstractConnection, "_fallback_to_resp2")
+
+
+@pytest.mark.skipif(
+    not _default_client_speaks_resp2(),
+    reason="this redis-py version needs protocol=2 for RESP2-only servers",
+)
 def test_default_redis_py_handshake_falls_back_to_resp2(server):
-    # redis-py 8 starts with HELLO 3; the server answers "unknown command"
-    # and the client continues with RESP2.
     client = redis.Redis(host="127.0.0.1", port=server.port)
     assert client.set("k", "v") is True
     assert client.get("k") == b"v"
